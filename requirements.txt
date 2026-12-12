@@ -1,0 +1,25 @@
+
+# API
+fastapi==0.167.0
+uvicorn[standard]==0.56.0
+python-multipart==0.0.34
+
+# Configuration and validation
+python-dotenv==1.2.4
+pydantic==2.14.4
+
+# Database
+SQLAlchemy==2.1.10
+psycopg[binary]==3.3.10
+pgvector==0.5.1
+
+# Document processing
+pypdf==7.3.1
+python-docx==1.2.0
+
+# Local embeddings
+sentence-transformers==6.3.0
+numpy==2.4.6
+
+# LLM integration
+openai==3.67.0

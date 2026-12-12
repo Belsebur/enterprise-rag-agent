@@ -1,0 +1,3 @@
+This is a metadata test document.
+It contains information about PostgreSQL,
+document storage, and vector embeddings.

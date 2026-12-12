@@ -1,0 +1,3 @@
+Enterprise RAG Agent is an artificial intelligence system.
+It uses PostgreSQL and pgvector to store document embeddings.
+The system retrieves relevant information and generates grounded answers.
