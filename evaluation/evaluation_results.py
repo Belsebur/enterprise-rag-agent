@@ -1,8 +1,8 @@
-import json
+﻿import json
 from datetime import datetime, timezone
 from pathlib import Path
 
-RESULTS_PATH = Path("evaluation_results.json")
+RESULTS_PATH = Path(__file__).resolve().parent / "evaluation_results.json"
 
 results = {
     "evaluated_at": datetime.now(timezone.utc).isoformat(),
@@ -36,4 +36,5 @@ RESULTS_PATH.write_text(
 
 print(f"Resultados guardados en: {RESULTS_PATH}")
 print(f"Casos evaluados: {results['dataset_cases']}")
-print("Evaluación consolidada correctamente.")
+print("EvaluaciÃ³n consolidada correctamente.")
+

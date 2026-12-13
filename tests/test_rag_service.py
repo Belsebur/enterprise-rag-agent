@@ -1,8 +1,9 @@
-from unittest.mock import patch
+﻿from unittest.mock import patch
+
 from app.services import rag_service
 
 
-fake_results = [
+FAKE_RESULTS = [
     {
         "id": 101,
         "document_id": 1,
@@ -23,19 +24,19 @@ fake_results = [
     }
 ]
 
-fake_answer = {
-    "answer": "PostgreSQL stores document embeddings.",
-    "supported": True,
-    "used_sources": [101]
-}
-
 
 def test_supported_answer():
+    fake_answer = {
+        "answer": "PostgreSQL stores document embeddings.",
+        "supported": True,
+        "used_sources": [101]
+    }
+
     with patch.object(
         rag_service,
         "search_similar_chunks",
-        return_value=fake_results
-    ), patch.object(
+        return_value=FAKE_RESULTS
+    ) as mocked_search, patch.object(
         rag_service,
         "generate_openai_answer",
         return_value=fake_answer
@@ -48,10 +49,15 @@ def test_supported_answer():
 
         assert result["supported"] is True
         assert result["sources"][0]["chunk_id"] == 101
+        assert len(result["sources"]) == 1
         assert len(result["retrieved_sources"]) == 2
-        assert mocked_openai.call_count == 1
 
-        print("PASS: Respuesta respaldada y fuentes correctas")
+        mocked_search.assert_called_once()
+        mocked_openai.assert_called_once()
+
+        assert mocked_openai.call_args.kwargs["question"] == (
+            "Where are embeddings stored?"
+        )
 
 
 def test_unsupported_answer():
@@ -64,12 +70,12 @@ def test_unsupported_answer():
     with patch.object(
         rag_service,
         "search_similar_chunks",
-        return_value=fake_results
+        return_value=FAKE_RESULTS
     ), patch.object(
         rag_service,
         "generate_openai_answer",
         return_value=unsupported
-    ):
+    ) as mocked_openai:
 
         result = rag_service.generate_rag_answer(
             db=None,
@@ -80,9 +86,27 @@ def test_unsupported_answer():
         assert result["sources"] == []
         assert len(result["retrieved_sources"]) == 2
 
-        print("PASS: Abstención y fuentes recuperadas correctas")
+        mocked_openai.assert_called_once()
 
 
-if __name__ == "__main__":
-    test_supported_answer()
-    test_unsupported_answer()
+def test_no_retrieved_documents():
+    with patch.object(
+        rag_service,
+        "search_similar_chunks",
+        return_value=[]
+    ), patch.object(
+        rag_service,
+        "generate_openai_answer"
+    ) as mocked_openai:
+
+        result = rag_service.generate_rag_answer(
+            db=None,
+            question="What is PostgreSQL?"
+        )
+
+        assert result["supported"] is False
+        assert result["sources"] == []
+        assert result["retrieved_sources"] == []
+
+        mocked_openai.assert_not_called()
+

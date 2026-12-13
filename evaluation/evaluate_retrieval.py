@@ -1,4 +1,4 @@
-
+﻿
 import json
 from pathlib import Path
 
@@ -6,7 +6,7 @@ from app.core.database import SessionLocal
 from app.services.retrieval_service import search_similar_chunks
 
 
-DATASET_PATH = Path("evaluation_dataset.json")
+DATASET_PATH = Path(__file__).resolve().parent / "evaluation_dataset.json"
 TOP_K = 5
 MIN_SIMILARITY = 0.30
 
@@ -112,3 +112,4 @@ def evaluate_retrieval():
 
 if __name__ == "__main__":
     evaluate_retrieval()
+

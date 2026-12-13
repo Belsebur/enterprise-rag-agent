@@ -1,11 +1,11 @@
-
+﻿
 import json
 from pathlib import Path
 
 
-DATASET_PATH = Path("evaluation_dataset.json")
+DATASET_PATH = Path(__file__).resolve().parent / "evaluation_dataset.json"
 
-# Respuestas simuladas para probar la evaluación local.
+# Respuestas simuladas para probar la evaluaciÃ³n local.
 MOCK_ANSWERS = {
     1: {
         "answer": "The Enterprise RAG Agent uses PostgreSQL.",
@@ -170,3 +170,4 @@ def evaluate_answers():
 
 if __name__ == "__main__":
     evaluate_answers()
+
