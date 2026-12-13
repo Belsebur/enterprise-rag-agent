@@ -6,7 +6,8 @@ from tempfile import NamedTemporaryFile
 from fastapi import APIRouter, UploadFile, File, HTTPException, Depends
 
 from app.core.database import SessionLocal
-from app.models.document import Document
+from app.models.document import Document, DocumentChunk
+from sqlalchemy import func
 from app.core.security import verify_api_key
 
 from app.services.document_service import (
@@ -135,6 +136,64 @@ async def upload_document(file: UploadFile = File(...)):
         raise HTTPException(
             status_code=500,
             detail="Document processing failed"
+        )
+
+    finally:
+        db.close()
+
+@router.get("/")
+def list_documents():
+    db = SessionLocal()
+
+    try:
+        documents = (
+            db.query(
+                Document.id,
+                Document.filename,
+                Document.content_type,
+                Document.file_size,
+                Document.page_count,
+                Document.created_at,
+                func.count(DocumentChunk.id).label("chunk_count"),
+                func.count(DocumentChunk.embedding).label("indexed_chunks")
+            )
+            .outerjoin(
+                DocumentChunk,
+                Document.id == DocumentChunk.document_id
+            )
+            .group_by(Document.id)
+            .order_by(Document.created_at.desc())
+            .all()
+        )
+
+        return {
+            "total_documents": len(documents),
+            "documents": [
+                {
+                    "id": doc.id,
+                    "filename": doc.filename,
+                    "content_type": doc.content_type,
+                    "file_size": doc.file_size,
+                    "page_count": doc.page_count,
+                    "created_at": doc.created_at.isoformat() if doc.created_at else None,
+                    "chunk_count": doc.chunk_count,
+                    "indexed_chunks": doc.indexed_chunks,
+                    "indexing_status": (
+                        "indexed"
+                        if doc.chunk_count > 0 and doc.indexed_chunks == doc.chunk_count
+                        else "pending"
+                    )
+                }
+                for doc in documents
+            ]
+        }
+
+    except Exception:
+        db.rollback()
+        logging.exception("Error while listing documents")
+        raise HTTPException(
+            status_code=500,
+            detail="Could not retrieve documents"
         )
 
     finally:

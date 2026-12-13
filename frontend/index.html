@@ -1,0 +1,162 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Enterprise RAG Agent dashboard">
+    <title>Enterprise RAG Agent</title>
+    <link rel="stylesheet" href="/static/css/styles.css">
+</head>
+<body>
+    <div class="app-container">
+
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="brand-icon">R</div>
+                <span>Enterprise RAG</span>
+            </div>
+
+            <nav class="navigation">
+                <a href="#dashboard" class="nav-link active">Dashboard</a>
+                <a href="#documents" class="nav-link">Documents</a>
+                <a href="#search" class="nav-link">Semantic Search</a>
+                <a href="#assistant" class="nav-link">AI Assistant</a>
+            </nav>
+            <div class="sidebar-footer">
+                <span class="status-indicator"></span>
+                Backend connection pending
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="topbar">
+                <div>
+                    <h1>Dashboard</h1>
+                    <p>Manage your knowledge base and AI assistant.</p>
+                </div>
+                <div class="api-key-container">
+                    <input
+                        type="password"
+                        id="api-key-input"
+                        placeholder="Enter API Key"
+                        autocomplete="off"
+                    >
+                    <button id="api-key-button" type="button">
+                        Connect
+                    </button>
+                    <span class="api-status">API key not configured</span>
+                </div>
+            </header>
+
+            <section class="content-section" id="dashboard">
+                <div class="section-heading">
+                    <h2>Overview</h2>
+                    <p>Your knowledge base at a glance.</p>
+                </div>
+
+                <div class="stats-grid">
+                    <article class="stat-card">
+                        <span class="stat-label">Documents</span>
+                        <strong id="document-count">—</strong>
+                    </article>
+
+                    <article class="stat-card">
+                        <span class="stat-label">Indexed chunks</span>
+                        <strong id="chunk-count">—</strong>
+                    </article>
+
+                    <article class="stat-card">
+                        <span class="stat-label">System status</span>
+                        <strong id="system-status">Unknown</strong>
+                    </article>
+                </div>
+            </section>
+
+            <section class="content-section" id="documents">
+                <div class="section-heading">
+                    <h2>Document management</h2>
+                    <p>Upload documents and generate local embeddings.</p>
+                </div>
+
+                <div class="panel">
+                    <h3>Upload a document</h3>
+                    <p>Supported formats: PDF, DOCX and TXT. Maximum size: 10 MB.</p>
+
+                    <input
+                        type="file"
+                        id="document-file"
+                        accept=".pdf,.docx,.txt"
+                    >
+
+                    <button id="upload-button" type="button">
+                        Upload document
+                    </button>
+
+                    <button id="embeddings-button" type="button">
+                        Generate embeddings
+                    </button>
+
+                    <div id="document-message" role="status"></div>
+                </div>
+                <div class="panel document-list-panel">
+                    <div class="section-heading">
+                        <h3>Stored documents</h3>
+                        <p>Documents currently available in your knowledge base.</p>
+                    </div>
+
+                    <div id="document-list" role="status">
+                        Connect your API key to load documents.
+                    </div>
+                </div>
+            </section>
+            <section class="content-section" id="search">
+                <div class="section-heading">
+                    <h2>Semantic Search</h2>
+                    <p>Find relevant information across your indexed documents.</p>
+                </div>
+
+                <div class="panel">
+                    <label for="search-input">Search query</label>
+
+                    <textarea
+                        id="search-input"
+                        placeholder="What information are you looking for?"
+                        maxlength="2000"
+                    ></textarea>
+
+                    <button id="search-button" type="button">
+                        Search documents
+                    </button>
+
+                    <div id="search-results" role="status"></div>
+                </div>
+            </section>
+            <section class="content-section" id="assistant">
+                <div class="section-heading">
+                    <h2>AI Assistant</h2>
+                    <p>Ask questions about your uploaded documents.</p>
+                </div>
+
+                <div class="panel">
+                    <label for="question-input">Your question</label>
+
+                    <textarea
+                        id="question-input"
+                        placeholder="Ask something about your documents..."
+                        maxlength="2000"
+                    ></textarea>
+
+                    <button id="chat-button" type="button">
+                        Ask assistant
+                    </button>
+
+                    <div id="chat-response" role="status"></div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="/static/js/app.js" defer></script>
+</body>
+</html>
