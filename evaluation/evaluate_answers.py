@@ -86,6 +86,61 @@ def evaluate_answers():
         DATASET_PATH.read_text(encoding="utf-8")
     )
 
+    dataset_ids = [case["id"] for case in dataset]
+
+    if len(dataset_ids) != len(set(dataset_ids)):
+        raise ValueError("Duplicate evaluation case IDs found.")
+
+    missing_answers = set(dataset_ids) - set(MOCK_ANSWERS)
+
+    if missing_answers:
+        raise ValueError(
+            f"Missing mock answers for cases: {sorted(missing_answers)}"
+        )
+
+    extra_answers = set(MOCK_ANSWERS) - set(dataset_ids)
+
+    if extra_answers:
+        raise ValueError(
+            f"Mock answers without dataset cases: {sorted(extra_answers)}"
+        )
+
+    required_fields = {
+        "id",
+        "question",
+        "expected_keywords",
+        "answerable"
+    }
+
+    for case in dataset:
+        missing_fields = required_fields - set(case)
+
+        if missing_fields:
+            raise ValueError(
+                f"Case {case.get('id')} is missing fields: "
+                f"{sorted(missing_fields)}"
+            )
+
+        if not isinstance(case["answerable"], bool):
+            raise ValueError(
+                f"Case {case['id']} has an invalid answerable value."
+            )
+
+        if case["answerable"] and not case["expected_keywords"]:
+            raise ValueError(
+                f"Answerable case {case['id']} has no expected keywords."
+            )
+
+        if not case["answerable"] and case["expected_keywords"]:
+            raise ValueError(
+                f"Unanswerable case {case['id']} must not have expected keywords."
+            )
+
+        if not case["answerable"] and case.get("expected_document_ids"):
+            raise ValueError(
+                f"Unanswerable case {case['id']} must not have expected documents."
+            )
+
     total_keyword_score = 0.0
     correct_answers = 0
     correct_abstentions = 0

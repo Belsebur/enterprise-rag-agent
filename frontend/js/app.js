@@ -289,6 +289,7 @@ async function searchDocuments() {
     }
 }
 
+
 async function askAssistant() {
     const questionInput = document.querySelector("#question-input");
     const question = questionInput.value.trim();
@@ -298,10 +299,50 @@ async function askAssistant() {
         return;
     }
 
-    setMessage(
-        chatResponse,
-        "Chat is not enabled in this frontend yet. We will connect it after configuring safe local testing."
-    );
+    try {
+        setMessage(chatResponse, "Searching documents and generating answer...");
+
+        const result = await apiRequest("/chat/", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                question: question,
+                min_similarity: 0.30
+            })
+        });
+
+        chatResponse.replaceChildren();
+
+        const answer = document.createElement("p");
+        answer.textContent = result.answer;
+        chatResponse.appendChild(answer);
+
+        const status = document.createElement("p");
+        status.textContent = result.supported
+            ? "Answer supported by retrieved documents."
+            : "The documents do not provide sufficient evidence.";
+        chatResponse.appendChild(status);
+
+        if (result.sources && result.sources.length > 0) {
+            const heading = document.createElement("h4");
+            heading.textContent = "Sources";
+            chatResponse.appendChild(heading);
+
+            result.sources.forEach((source) => {
+                const item = document.createElement("p");
+                item.textContent =
+                    `${source.filename} | Chunk: ${source.chunk_index} | ` +
+                    `Similarity: ${(source.similarity * 100).toFixed(2)}%`;
+
+                chatResponse.appendChild(item);
+            });
+        }
+
+    } catch (error) {
+        setMessage(chatResponse, `Chat error: ${error.message}`);
+    }
 }
 
 document.querySelector("#upload-button")
