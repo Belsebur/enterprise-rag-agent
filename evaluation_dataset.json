@@ -1,0 +1,67 @@
+
+[
+  {
+    "id": 1,
+    "question": "What database does the Enterprise RAG Agent use?",
+    "expected_document_ids": [1, 2, 3],
+    "expected_keywords": ["PostgreSQL"],
+    "expected_answer": "The Enterprise RAG Agent uses PostgreSQL.",
+    "answerable": true
+  },
+  {
+    "id": 2,
+    "question": "What does pgvector store in the system?",
+    "expected_document_ids": [1, 2, 3],
+    "expected_keywords": ["document embeddings"],
+    "expected_answer": "pgvector stores document embeddings.",
+    "answerable": true
+  },
+  {
+    "id": 3,
+    "question": "What is the primary programming language mentioned in the professional profile?",
+    "expected_document_ids": [5, 6],
+    "expected_keywords": ["Python"],
+    "expected_answer": "Python is the primary programming language.",
+    "answerable": true
+  },
+  {
+    "id": 4,
+    "question": "Which framework is used to develop REST APIs?",
+    "expected_document_ids": [5, 6],
+    "expected_keywords": ["FastAPI"],
+    "expected_answer": "FastAPI is used for developing REST APIs.",
+    "answerable": true
+  },
+  {
+    "id": 5,
+    "question": "Which cloud providers are mentioned?",
+    "expected_document_ids": [5, 6],
+    "expected_keywords": ["AWS", "Azure"],
+    "expected_answer": "The cloud providers mentioned are AWS and Azure.",
+    "answerable": true
+  },
+  {
+    "id": 6,
+    "question": "What retrieval-related technologies are mentioned in the professional profile?",
+    "expected_document_ids": [5, 6],
+    "expected_keywords": ["embeddings", "retrieval", "vector"],
+    "expected_answer": "The profile mentions embeddings, retrieval, and vector databases.",
+    "answerable": true
+  },
+  {
+    "id": 7,
+    "question": "Which database migration tool does the Enterprise RAG Agent use?",
+    "expected_document_ids": [],
+    "expected_keywords": [],
+    "expected_answer": "",
+    "answerable": false
+  },
+  {
+    "id": 8,
+    "question": "Which Kubernetes distribution does the project use?",
+    "expected_document_ids": [],
+    "expected_keywords": [],
+    "expected_answer": "",
+    "answerable": false
+  }
+]
