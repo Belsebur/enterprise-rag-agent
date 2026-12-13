@@ -33,53 +33,7 @@ It is designed as a hands-on software engineering portfolio project demonstratin
 
 The application follows a containerized architecture with separate services for the API, database, and monitoring stack.
 
-```text
-                  User
-                   |
-                   v
-          Web Chat Interface
-                   |
-                   v
-             FastAPI App
-                   |
-          +--------+--------+
-          |                 |
-          v                 v
-    RAG Pipeline       Document API
-          |
-          v
-   Local Embeddings
-   Sentence Transformers
-          |
-          v
-   PostgreSQL + pgvector
-          |
-          v
-   Semantic Retrieval
-          |
-          v
-   Context Construction
-          |
-          v
-   OpenAI Responses API
-          |
-          v
-   Answer + Source Validation
-          |
-          v
-       User Response
-
-
-       Observability Stack
-       +------------------+
-       |    Prometheus    |
-       +------------------+
-                |
-                v
-       +------------------+
-       |     Grafana      |
-       +------------------+
-```
+![Enterprise RAG Agent Architecture](docs/architecture-diagram.png)
 
 ### Docker Compose Services
 
