@@ -12,6 +12,7 @@ class Settings:
         "text-embedding-3-small"
     )
     DATABASE_URL = os.getenv("DATABASE_URL")
+    API_KEY = os.getenv("API_KEY")
 
 
 settings = Settings()

@@ -1,12 +1,73 @@
-import re
-from pathlib import Path
 import hashlib
+import io
+import re
 import unicodedata
-from pypdf import PdfReader
+import zipfile
+from pathlib import Path
+
 from docx import Document as DocxDocument
+from pypdf import PdfReader
 from sqlalchemy.orm import Session
 
 from app.models.document import Document, DocumentChunk
+
+MAX_DOCX_UNCOMPRESSED_SIZE = 50 * 1024 * 1024
+MAX_DOCX_ENTRIES = 1000
+PDF_ROOT_OBJECT_RECOVERY_LIMIT = 10_000
+PDF_XREF_MAXIMUM_ENTRIES = 200_000
+PDF_XREF_REBUILD_MAXIMUM_ENTRIES = 200_000
+
+def validate_document_content(
+    content: bytes,
+    extension: str
+) -> None:
+
+    if extension == ".pdf":
+        if not content.startswith(b"%PDF-"):
+            raise ValueError("Invalid PDF file")
+
+    elif extension == ".docx":
+        try:
+            with zipfile.ZipFile(io.BytesIO(content)) as archive:
+                names = set(archive.namelist())
+                if len(archive.infolist()) > MAX_DOCX_ENTRIES:
+                    raise ValueError("DOCX contains too many entries")
+
+                required_files = {
+                    "[Content_Types].xml",
+                    "word/document.xml"
+                }
+
+                if not required_files.issubset(names):
+                    raise ValueError("Invalid DOCX file")
+
+                MAX_UNCOMPRESSED_SIZE = MAX_DOCX_UNCOMPRESSED_SIZE
+                total_uncompressed_size = sum(
+                    info.file_size
+                    for info in archive.infolist()
+                )
+
+                if total_uncompressed_size > MAX_UNCOMPRESSED_SIZE:
+                    raise ValueError("DOCX expanded size exceeds limit")
+
+                if any(info.file_size > MAX_UNCOMPRESSED_SIZE for info in archive.infolist()):
+                    raise ValueError("DOCX contains an oversized file")
+
+        except zipfile.BadZipFile:
+            raise ValueError("Invalid DOCX file")
+
+
+    elif extension == ".txt":
+        if b"\x00" in content:
+            raise ValueError("Invalid TXT file")
+
+        try:
+            content.decode("utf-8-sig")
+        except UnicodeDecodeError:
+            raise ValueError("TXT file must use UTF-8 encoding")
+
+    else:
+        raise ValueError("Unsupported file format")
 
 
 def extract_document_pages(file_path: str) -> list[tuple[str, int | None]]:
@@ -16,7 +77,12 @@ def extract_document_pages(file_path: str) -> list[tuple[str, int | None]]:
     pages = []
 
     if extension == ".pdf":
-        reader = PdfReader(file_path)
+        reader = PdfReader(
+            file_path,
+            root_object_recovery_limit=PDF_ROOT_OBJECT_RECOVERY_LIMIT,
+            xref_stream_maximum_entries=PDF_XREF_MAXIMUM_ENTRIES,
+            xref_rebuild_maximum_entries=PDF_XREF_REBUILD_MAXIMUM_ENTRIES
+        )
 
         for page_number, page in enumerate(reader.pages, start=1):
             page_text = (page.extract_text() or "").strip()
@@ -67,7 +133,12 @@ def get_document_metadata(file_path: str) -> dict:
     page_count = None
 
     if extension == ".pdf":
-        reader = PdfReader(file_path)
+        reader = PdfReader(
+            file_path,
+            root_object_recovery_limit=PDF_ROOT_OBJECT_RECOVERY_LIMIT,
+            xref_stream_maximum_entries=PDF_XREF_MAXIMUM_ENTRIES,
+            xref_rebuild_maximum_entries=PDF_XREF_REBUILD_MAXIMUM_ENTRIES
+        )
         page_count = len(reader.pages)
 
     return {

@@ -19,6 +19,11 @@ def search_similar_chunks(
             "min_similarity must be between 0.0 and 1.0"
         )
 
+    if not 1 <= limit <= 20:
+        raise ValueError(
+            "limit must be between 1 and 20"
+        )
+
     query_embedding = generate_local_embedding(query)
 
     sql = text("""

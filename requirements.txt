@@ -23,3 +23,6 @@ numpy==2.4.6
 
 # LLM integration
 openai==3.67.0
+
+# Rate Limiting
+slowapi==0.1.10

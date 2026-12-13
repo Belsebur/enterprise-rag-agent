@@ -1,9 +1,14 @@
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Depends
 
 from app.core.database import SessionLocal
 from app.services.vector_service import generate_pending_embeddings
+from app.core.security import verify_api_key
 
-router = APIRouter(prefix="/embeddings", tags=["Embeddings"])
+router = APIRouter(
+    prefix="/embeddings",
+    tags=["Embeddings"],
+    dependencies=[Depends(verify_api_key)]
+)
 
 
 @router.post("/generate")

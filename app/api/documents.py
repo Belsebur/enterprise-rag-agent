@@ -3,22 +3,29 @@ import logging
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 
-from fastapi import APIRouter, UploadFile, File, HTTPException
+from fastapi import APIRouter, UploadFile, File, HTTPException, Depends
 
 from app.core.database import SessionLocal
 from app.models.document import Document
+from app.core.security import verify_api_key
 
 from app.services.document_service import (
     extract_document_pages,
     split_pages_into_chunks,
     save_document,
     calculate_content_hash,
-    get_document_metadata
+    get_document_metadata,
+    validate_document_content
 )
 
-router = APIRouter(prefix="/documents", tags=["Documents"])
+router = APIRouter(
+    prefix="/documents",
+    tags=["Documents"],
+    dependencies=[Depends(verify_api_key)]
+)
 
 ALLOWED_EXTENSIONS = {".pdf", ".docx", ".txt"}
+MAX_FILE_SIZE = 10 * 1024 * 1024
 
 
 @router.post("/upload")
@@ -32,7 +39,7 @@ async def upload_document(file: UploadFile = File(...)):
             detail="Unsupported file format"
         )
 
-    content = await file.read()
+    content = await file.read(MAX_FILE_SIZE + 1)
 
     if not content:
         raise HTTPException(
@@ -40,11 +47,20 @@ async def upload_document(file: UploadFile = File(...)):
             detail="Empty file"
         )
 
-    if len(content) > 10 * 1024 * 1024:
+    if len(content) > MAX_FILE_SIZE:
         raise HTTPException(
             status_code=413,
             detail="File too large"
         )
+
+    try:
+        validate_document_content(content, extension)
+    except ValueError as error:
+        raise HTTPException(
+            status_code=400,
+            detail=str(error)
+        )
+
 
     db = SessionLocal()
 
