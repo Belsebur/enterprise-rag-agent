@@ -1,0 +1,25 @@
+﻿.env
+.venv/
+.git/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Uploaded documents and test files
+documents/*
+!documents/.gitkeep
+test_documents/
+
+# Database backups
+*.dump
+*.sql
+
+# Local development and evaluation
+tests/
+test_*.py
+evaluate_*.py
+evaluation_*.json
+evaluation_*.md
+evaluation_*.py
