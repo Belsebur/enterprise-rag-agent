@@ -11,3 +11,31 @@ documents/*
 # Database backups
 *.dump
 *.sql
+
+# Environment variables and secrets
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+
+# Python environments and cache
+venv/
+env/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# IDE and operating system
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Local test artifacts
+test_documents/*
+!test_documents/.gitkeep
+
+# Logs
+*.log
