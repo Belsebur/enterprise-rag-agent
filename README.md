@@ -6,6 +6,12 @@ The project provides document ingestion, local vector embeddings, semantic retri
 
 It is designed as a hands-on software engineering portfolio project demonstrating backend development, database integration, AI application architecture, containerization, security fundamentals, and monitoring.
 
+## Video Demonstration
+
+A complete walkthrough of the Enterprise RAG Agent, covering its architecture, document ingestion, semantic search, RAG pipeline, security considerations, evaluation, and deployment strategy.
+
+**[Watch the Technical Demonstration](https://youtu.be/YvgCVtoO9SY)**
+
 ---
 
 ## Table of Contents
