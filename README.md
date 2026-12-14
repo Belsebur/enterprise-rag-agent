@@ -245,6 +245,31 @@ Default configuration:
 Chunk boundaries consider paragraphs and sentences to preserve contextual continuity.
 
 ---
+# User Interface
+
+## Dashboard
+
+Main interface of the Enterprise RAG Agent, providing access to document management and AI-powered question answering.
+
+![Application Dashboard](docs/images/dashboard.jpg)
+
+## Document Upload
+
+Upload PDF, DOCX, and TXT files to make their content available for processing and semantic retrieval. The application validates file types and enforces a maximum upload size of 10 MB.
+
+![Upload Documents](docs/images/document-upload.jpg)
+
+## Uploaded Documents
+
+View the documents stored in the system and manage the available knowledge base used by the RAG pipeline.
+
+![Uploaded Documents](docs/images/document-list.jpg)
+
+## AI Powered Document Question Answering
+
+Ask questions about uploaded documents. The assistant retrieves relevant document chunks using semantic search and generates context-grounded answers with source references.
+
+![AI-Powered-QuestionAnswering](docs/images/chat-interface.jpg)
 
 # Installation and Setup
 
